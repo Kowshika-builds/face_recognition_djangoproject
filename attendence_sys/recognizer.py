@@ -92,11 +92,15 @@ def Recognizer(details):
 				# cv2.rectangle(frame, (left, bottom - 30), (right,bottom - 30), (0,255,0), -1)
 				font = cv2.FONT_HERSHEY_DUPLEX
 				cv2.putText(frame, name, (left, top), font, 0.8, (255,255,255),1)
-
 		cv2.imshow("Face Recognition Panel",frame)
-
+		key = cv2.waitKey(1) & 0xFF 
+		print(f'cv2.waitKey(1) {key} {type(key)}, ord {ord("s")} {type(ord("s"))} ')
 		if cv2.waitKey(1) == ord('s'):
+			print('show')
 			break
+		# else:
+		# 	break
+		# 	print("close")
 
 	video.release()
 	cv2.destroyAllWindows()

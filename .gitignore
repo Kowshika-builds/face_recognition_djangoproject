@@ -1,0 +1,9 @@
+# Ignore Python virtual environments
+venv/
+__pycache__/
+*.pyc
+
+# Django stuff
+db.sqlite3
+*.log
+/staticfiles/

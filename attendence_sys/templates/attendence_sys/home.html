@@ -1,6 +1,9 @@
 {% extends 'attendence_sys/main.html' %}
 
 {% block content %}
+<head>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />
+  </head>
 <div class="container">
     {% for message in messages %}
         {% if message.tags == 'error' %}
@@ -16,12 +19,13 @@
     <div class="row">
         <div class="col-md-6" style="margin-top: 20px;">
             <div class="card card-body">
-                <center><h3>Take Attendence</h3></center>
+                <center><h3>Take Attendence Using Face Recognition</h3></center>
                 <form class="form-horizontal" action="{% url 'attendence' %}" method="POST">
                     {% csrf_token %}
                     <div class="form-group">
-                        <label for="sel1">Select Branch:</label>
-                        <select name='branch' class="form-control" id="sel1">
+                        <label for="branch1">Select Branch:</label>
+                        <select name='branch' class="form-control" id="branch1"  onchange="loadStudents()">
+                            <option value="MCA">MCA</option>
                             <option value="CSE">CSE</option>
                             <option value="IT">IT</option>
                             <option value="ECE">ECE</option>
@@ -32,8 +36,8 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="sel1">Select Year:</label>
-                        <select name='year' class="form-control" id="sel1">
+                        <label for="year1">Select Year:</label>
+                        <select name='year' class="form-control" id="year1"  onchange="loadStudents()">
                             <option value="1">1</option>
                             <option value="2">2</option>
                             <option value="3">3</option>
@@ -41,16 +45,16 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="sel1">Select Section:</label>
-                        <select name='section' class="form-control" id="sel1">
+                        <label for="section1">Select Section:</label>
+                        <select name='section' class="form-control" id="section1"  onchange="loadStudents()">
                             <option value="A">A</option>
                             <option value="B">B</option>
                             <option value="C">C</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="sel1">Select Period:</label>
-                        <select name='period' class="form-control" id="sel1">
+                        <label for="period1">Select Period:</label>
+                        <select name='period' class="form-control" id="period1"  onchange="loadStudents()">
                             <option value="1">1</option>
                             <option value="2">2</option>
                             <option value="3">3</option>
@@ -60,6 +64,15 @@
                             <option value="7">7</option>
                         </select>
                     </div>
+                    <div class="form-group">
+                        <label for="reg_id">Select Student Registration ID:</label>
+                        <select name="reg_id" class="reg_id2 " id="reg_id" style="width: 100%" required></select>
+                    </div>
+                   <!-- <div class="form-group">
+                        <label for="reg_id">Enter Registration ID:</label>
+                        <input type="text" id="reg_id" name="reg_id" class="form-control reg_id2" placeholder="e.g., 12345" required>
+                    </div> -->
+
                     <button type="submit" class="btn btn-block btn-info">Take Attendence</button>
                 </form>
             </div>
@@ -124,11 +137,78 @@
                     <button type="submit" class="btn btn-block btn-info">Submit</button>    
                 </form>
             </div>
+             <div class="card card-body">
+                <center><h3>Search Attendence</h3></center>
+                    <a href="{% url 'searchattendence' %}" class="btn btn-block btn-info">Click Here</a>
+            </div>
         </div>
     </div>
 
     <div class="row">
-        
+        <div class="col-md-6" style="margin-top: 20px;">
+            <div class="card card-body">
+                <center><h3>Manual Attendance Entry</h3></center>
+                <form class="form-horizontal" action="{% url 'takeAttendencemanual' %}" method="POST">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="branch">Select Branch:</label>
+                        <select name='branch' class="form-control" id="branch" onchange="loadStudentIDs()">
+                            <option value="MCA">MCA</option>
+                            <option value="CSE">CSE</option>
+                            <option value="IT">IT</option>
+                            <option value="ECE">ECE</option>
+                            <option value="EEE">EEE</option>
+                            <option value="MECH">MECH</option>
+                            <option value="CHEM">CHEM</option>
+                            <option value="CIVIL">CIVIL</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="year">Select Year:</label>
+                        <select name='year' class="form-control" id="year" onchange="loadStudentIDs()">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="section">Select Section:</label>
+                        <select name='section' class="form-control" id="section" onchange="loadStudentIDs()">
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="period">Select Period:</label>
+                        <select name='period' class="form-control" id="period" onchange="loadStudentIDs()">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg_id">Select Student Registration IDs:</label>
+                        <select name="reg_id" class="reg_id multiple" multiple="multiple" style="width: 100%" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Status:</label>
+                        <select name='status' class="form-control" id="status">
+                            <option value="Present">Present</option>
+                            <option value="Absent">Absent</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-block btn-info">Take Attendence</button>
+                </form>
+            </div>
+        </div>
+
         <div class="col-md-6" style="margin-top: 20px;">
             <div class="card card-body">
                 <center><h3>Update Student Details</h3></center>
@@ -153,13 +233,66 @@
                     <button type="submit" class="btn btn-block btn-info">Submit</button>
                 </form>
             </div>
+            
         </div>
-        <div class="col-md-6" style="margin-top: 20px;;">
-            <div class="card card-body">
-                <center><h3>Search Attendence</h3></center>
-                    <a href="{% url 'searchattendence' %}" class="btn btn-block btn-info">Click Here</a>
-            </div>
-        </div>
+       
     </div>
 </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
+<script>
+$(document).ready(function() {
+    $(".multiple").select2({
+        allowClear: true
+    });
+});
+function loadStudentIDs() {
+    const branch = document.getElementById('branch').value;
+    const year = document.getElementById('year').value;
+    const section = document.getElementById('section').value;
+    const period = document.getElementById('period').value;
+
+    const regSelect = document.getElementsByClassName('reg_id')[0];
+    regSelect.innerHTML = '';
+
+    if (branch && year && section && period) {
+        fetch(`/get-students/?branch=${branch}&year=${year}&section=${section}&period=${period}`)
+            .then(response => response.json())
+            .then(data => {
+                data.student_ids.forEach(id => {
+                    const option = new Option(id, id, false, false);
+                    regSelect.add(option);                
+                });
+                 $('.reg_id').trigger('change'); 
+            })
+            .catch(error => console.error('Error fetching student IDs:', error));
+    }
+}
+
+
+function loadStudents() {
+    const branch = document.getElementById('branch1').value;
+    const year = document.getElementById('year1').value;
+    const section = document.getElementById('section1').value;
+    const period = document.getElementById('period1').value;
+
+    const regSelect = document.getElementsByClassName('reg_id2')[0];
+    regSelect.innerHTML = '';
+
+    if (branch && year && section && period) {
+        fetch(`/get-students/?branch=${branch}&year=${year}&section=${section}&period=${period}`)
+            .then(response => response.json())
+            .then(data => {
+                data.student_ids.forEach(id => {
+                    const option = new Option(id, id, false, false);
+                    regSelect.add(option);                
+                });
+                 $('.reg_id2').trigger('change'); 
+            })
+            .catch(error => console.error('Error fetching student IDs:', error));
+    }
+}
+</script>
+
 {% endblock %}

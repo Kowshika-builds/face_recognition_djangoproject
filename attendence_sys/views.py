@@ -9,6 +9,9 @@ from django.contrib.auth.decorators import login_required
 from .forms import *
 from .models import Student, Attendence
 from .filters import AttendenceFilter
+from django.http import JsonResponse
+from datetime import date
+
 
 # from django.views.decorators import gzip
 
@@ -102,16 +105,18 @@ def takeAttendence(request):
             'year': request.POST['year'],
             'section':request.POST['section'],
             'period':request.POST['period'],
-            'faculty':request.user.faculty
+            'faculty':request.user.faculty,
+            'reg_id':request.POST['reg_id']
             }
-        if Attendence.objects.filter(date = str(date.today()),branch = details['branch'], year = details['year'], section = details['section'],period = details['period']).count() != 0 :
+        if Attendence.objects.filter(date = str(date.today()),branch = details['branch'], year = details['year'], section = details['section'],period = details['period'],Student_ID = details['reg_id']).count() != 0 :
             messages.error(request, "Attendence already recorded.")
             return redirect('home')
         else:
-            students = Student.objects.filter(branch = details['branch'], year = details['year'], section = details['section'])
+            students = Student.objects.filter(branch = details['branch'], year = details['year'], section = details['section'], registration_id= details['reg_id'])
             names = Recognizer(details)
+            print(f'matched data {names}, students {students} , details {details}')
             for student in students:
-                if str(student.registration_id) in names:
+                if str(student.registration_id) and details['reg_id']  in names:
                     attendence = Attendence(Faculty_Name = request.user.faculty, 
                     Student_ID = str(student.registration_id), 
                     period = details['period'], 
@@ -145,12 +150,103 @@ def searchAttendence(request):
 
 def facultyProfile(request):
     faculty = request.user.faculty
+    print(f'faculty {faculty}')
     form = FacultyForm(instance = faculty)
     context = {'form':form}
+    if request.method == 'POST':
+        form = FacultyForm(request.POST, request.FILES, instance=faculty)
+        if form.is_valid():
+            form.save()
+            return redirect('account')
     return render(request, 'attendence_sys/facultyForm.html', context)
 
 
 
+
+
+@login_required(login_url='login')
+def takeAttendencemanual(request):
+    if request.method == 'POST':
+        details = {
+            'branch': request.POST['branch'],
+            'year': request.POST['year'],
+            'section': request.POST['section'],
+            'period': request.POST['period'],
+            'faculty': request.user.faculty,
+            'reg_ids': request.POST.getlist('reg_id'),  # List of selected students
+            'status': request.POST['status'],
+        }
+
+        print(f'details {details}')
+
+        # Get the registration IDs that already have attendance
+        existing_ids = Attendence.objects.filter(
+            date=date.today(),
+            branch=details['branch'],
+            year=details['year'],
+            section=details['section'],
+            period=details['period'],
+            Student_ID__in=details['reg_ids']
+        ).values_list('Student_ID', flat=True)
+
+        # Filter out the IDs that are already recorded
+        new_ids = [rid for rid in details['reg_ids'] if rid not in existing_ids]
+
+        if not new_ids:
+            messages.warning(request, "Attendance for all selected students is already recorded.")
+            return redirect('home')
+
+        # Get student objects for new_ids only
+        students = Student.objects.filter(
+            branch=details['branch'],
+            year=details['year'],
+            section=details['section'],
+            registration_id__in=new_ids
+        )
+
+        # Create attendance records
+        for student in students:
+            Attendence.objects.create(
+                Faculty_Name=request.user.faculty,
+                Student_ID=str(student.registration_id),
+                period=details['period'],
+                branch=details['branch'],
+                year=details['year'],
+                section=details['section'],
+                status=details['status']
+            )
+
+        # Fetch all attendance for the combination
+        attendences = Attendence.objects.filter(
+            date=date.today(),
+            branch=details['branch'],
+            year=details['year'],
+            section=details['section'],
+            period=details['period']
+        )
+
+        context = {"attendences": attendences, "ta": True}
+        messages.success(request, f"Attendance recorded successfully for {len(new_ids)} student(s)!")
+        return render(request, 'attendence_sys/attendence.html', context)
+
+    return render(request, 'attendence_sys/home.html')
+
+
+
+
+def get_students(request):
+    branch = request.GET.get('branch')
+    year = request.GET.get('year')
+    section = request.GET.get('section')
+    period = request.GET.get('period')
+
+    students = Student.objects.filter(
+        branch=branch,
+        year=year,
+        section=section
+    ).values_list('registration_id', flat=True)
+
+    return JsonResponse({'student_ids': list(students)})
 # class VideoCamera(object):
 #     def __init__(self):
 #         self.video = cv2.VideoCapture(0)

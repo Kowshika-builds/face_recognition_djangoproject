@@ -16,7 +16,7 @@ class Faculty(models.Model):
     lastname = models.CharField(max_length=200, null=True, blank=True)
     phone = models.CharField(max_length=200, null=True)
     email = models.CharField(max_length=200, null=True)
-    profile_pic = models.ImageField(upload_to=user_directory_path ,null=True, blank=True)
+    profile_pic = models.ImageField(upload_to=user_directory_path ,null=True, blank=True, default='images\Faculty_Images\VENU_GOPALKADAMBA.jpg.png')
 
     def __str__(self):
         return str(self.firstname + " " + self.lastname)
@@ -31,6 +31,7 @@ def student_directory_path(instance, filename):
 class Student(models.Model):
 
     BRANCH = (
+        ('MCA','MCA'),
         ('CSE','CSE'),
         ('IT','IT'),
         ('ECE','ECE'),

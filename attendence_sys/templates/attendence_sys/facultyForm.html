@@ -18,7 +18,13 @@
 			<hr>
 			<h3 style="text-align: center">Faculty Profile Pic</h3>
 			<hr>
-			<img class="img-responsive profile-pic" src="{{request.user.faculty.profile_pic.url}}" >
+			{% if request.user.faculty.profile_pic %}
+				<img class="img-responsive profile-pic" src="{{request.user.faculty.profile_pic.url}}" >
+			{% else %}
+				<img src="VENU_GOPALKADAMBA.jpg.png" alt="Default Pic">
+			{% endif %}
+
+			
 		
 		</div>
 	</div>
